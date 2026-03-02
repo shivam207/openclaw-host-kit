@@ -15,10 +15,7 @@ if [ -f .env ]; then
 fi
 
 : "${OPENCLAW_BASE_DOMAIN:?Missing OPENCLAW_BASE_DOMAIN}"
-: "${OPENCLAW_HOST_SHARD:?Missing OPENCLAW_HOST_SHARD}"
-
-OPENCLAW_SUBDOMAIN="${OPENCLAW_SUBDOMAIN:-openclaw}"
-WILDCARD_DOMAIN="${OPENCLAW_HOST_SHARD}.${OPENCLAW_SUBDOMAIN}.${OPENCLAW_BASE_DOMAIN}"
+OPENCLAW_SUBDOMAIN="${OPENCLAW_SUBDOMAIN:-openclaw-${INSTANCE_ID}}"
 
 CONTAINER="openclaw-${INSTANCE_ID}"
 GATEWAY_TOKEN="$(docker exec "${CONTAINER}" openclaw config get gateway.auth.token 2>/dev/null | tr -d '[:space:]\"')"
@@ -28,5 +25,5 @@ if [ -z "${GATEWAY_TOKEN}" ] || [ "${GATEWAY_TOKEN}" = "null" ]; then
   exit 1
 fi
 
-echo "https://openclaw-${INSTANCE_ID}.${WILDCARD_DOMAIN}/overview?token=${GATEWAY_TOKEN}"
+echo "https://${OPENCLAW_SUBDOMAIN}.${OPENCLAW_BASE_DOMAIN}/overview?token=${GATEWAY_TOKEN}"
 

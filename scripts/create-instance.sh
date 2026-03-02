@@ -22,13 +22,11 @@ if [ -f .env ]; then
 fi
 
 : "${OPENCLAW_BASE_DOMAIN:?Missing OPENCLAW_BASE_DOMAIN}"
-: "${OPENCLAW_HOST_SHARD:?Missing OPENCLAW_HOST_SHARD}"
+# Shard is optional
+OPENCLAW_HOST_SHARD="${OPENCLAW_HOST_SHARD:-}"
 
-OPENCLAW_SUBDOMAIN="${OPENCLAW_SUBDOMAIN:-openclaw}"
-OPENCLAW_RUNTIME_IMAGE="${OPENCLAW_RUNTIME_IMAGE:-openclaw-ttyd:local}"
-
-WILDCARD_DOMAIN="${OPENCLAW_HOST_SHARD}.${OPENCLAW_SUBDOMAIN}.${OPENCLAW_BASE_DOMAIN}"
-HOSTNAME="openclaw-${INSTANCE_ID}.${WILDCARD_DOMAIN}"
+OPENCLAW_SUBDOMAIN="${OPENCLAW_SUBDOMAIN:-openclaw-${INSTANCE_ID}}"
+HOSTNAME="${OPENCLAW_SUBDOMAIN}.${OPENCLAW_BASE_DOMAIN}"
 CONTAINER="openclaw-${INSTANCE_ID}"
 DATA_DIR="/var/lib/openclaw/instances/${INSTANCE_ID}"
 
@@ -62,8 +60,6 @@ docker run -d \
   --label "traefik.http.routers.${CONTAINER}.entrypoints=websecure" \
   --label "traefik.http.routers.${CONTAINER}.tls=true" \
   --label "traefik.http.routers.${CONTAINER}.tls.certresolver=le" \
-  --label "traefik.http.routers.${CONTAINER}.tls.domains[0].main=${WILDCARD_DOMAIN}" \
-  --label "traefik.http.routers.${CONTAINER}.tls.domains[0].sans=*.${WILDCARD_DOMAIN}" \
   --label "traefik.http.services.${CONTAINER}.loadbalancer.server.port=18789" \
   --label "traefik.http.routers.${CONTAINER}-terminal.rule=Host(\`${HOSTNAME}\`) && PathPrefix(\`/terminal\`)" \
   --label "traefik.http.routers.${CONTAINER}-terminal.service=${CONTAINER}-terminal" \
@@ -71,8 +67,6 @@ docker run -d \
   --label "traefik.http.routers.${CONTAINER}-terminal.entrypoints=websecure" \
   --label "traefik.http.routers.${CONTAINER}-terminal.tls=true" \
   --label "traefik.http.routers.${CONTAINER}-terminal.tls.certresolver=le" \
-  --label "traefik.http.routers.${CONTAINER}-terminal.tls.domains[0].main=${WILDCARD_DOMAIN}" \
-  --label "traefik.http.routers.${CONTAINER}-terminal.tls.domains[0].sans=*.${WILDCARD_DOMAIN}" \
   --label "traefik.http.middlewares.${CONTAINER}-terminal-strip.stripprefix.prefixes=/terminal" \
   --label "traefik.http.middlewares.${CONTAINER}-terminal-strip.stripprefix.forceSlash=true" \
   --label "traefik.http.middlewares.${CONTAINER}-inject-id.headers.customrequestheaders.X-Openclaw-Instance-Id=${INSTANCE_ID}" \

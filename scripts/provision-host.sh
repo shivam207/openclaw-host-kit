@@ -16,13 +16,13 @@ if [ -f .env ]; then
 fi
 
 : "${OPENCLAW_BASE_DOMAIN:?Missing OPENCLAW_BASE_DOMAIN}"
-: "${OPENCLAW_HOST_SHARD:?Missing OPENCLAW_HOST_SHARD}"
-: "${OPENCLAW_ACME_EMAIL:?Missing OPENCLAW_ACME_EMAIL}"
 : "${OPENCLAW_CLOUDFLARE_DNS_API_TOKEN:?Missing OPENCLAW_CLOUDFLARE_DNS_API_TOKEN}"
+# Shard is no longer strictly required for the hostname structure
+OPENCLAW_HOST_SHARD="${OPENCLAW_HOST_SHARD:-}"
 : "${OPENCLAW_TTYD_SECRET:?Missing OPENCLAW_TTYD_SECRET}"
 
+# Default subdomain if not provided
 OPENCLAW_SUBDOMAIN="${OPENCLAW_SUBDOMAIN:-openclaw}"
-export OPENCLAW_WILDCARD_DOMAIN="${OPENCLAW_HOST_SHARD}.${OPENCLAW_SUBDOMAIN}.${OPENCLAW_BASE_DOMAIN}"
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
@@ -47,4 +47,4 @@ docker compose -p traefik -f deploy/traefik/docker-compose.yml up -d --build
 
 echo
 echo "Traefik is up."
-echo "Expected wildcard DNS (A record): *.${OPENCLAW_WILDCARD_DOMAIN} -> <this host IP>"
+echo "Expected wildcard DNS (A record): *.${OPENCLAW_SUBDOMAIN} -> <this host IP>"
