@@ -15,6 +15,9 @@ services:
       - "--certificatesresolvers.le.acme.dnschallenge.provider=cloudflare"
       - "--certificatesresolvers.le.acme.dnschallenge.resolvers=1.1.1.1:53,8.8.8.8:53"
       - "--entrypoints.websecure.http.tls.certresolver=le"
+      - "--log.level=DEBUG"
+    env_file:
+      - ../../.env
     environment:
       - CF_DNS_API_TOKEN=${OPENCLAW_CLOUDFLARE_DNS_API_TOKEN}
     ports:
@@ -31,6 +34,8 @@ services:
     environment:
       - OPENCLAW_TTYD_SECRET=${OPENCLAW_TTYD_SECRET}
       - OPENCLAW_TTYD_TTL_SECONDS=${OPENCLAW_TTYD_TTL_SECONDS:-86400}
+      - OPENCLAW_ACME_EMAIL=${OPENCLAW_ACME_EMAIL}
+      - OPENCLAW_CLOUDFLARE_DNS_API_TOKEN=${OPENCLAW_CLOUDFLARE_DNS_API_TOKEN}
     labels:
       - "traefik.enable=false"
 
